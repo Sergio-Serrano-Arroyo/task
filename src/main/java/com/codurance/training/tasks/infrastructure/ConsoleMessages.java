@@ -1,0 +1,26 @@
+package com.codurance.training.tasks.infrastructure;
+
+import java.io.PrintWriter;
+
+public final class ConsoleMessages {
+    private final PrintWriter out;
+
+    public ConsoleMessages(PrintWriter out) {
+        this.out = out;
+    }
+
+    public void unknownCommand(String command) {
+        out.printf("I don't know what the command \"%s\" is.", command);
+        out.println();
+    }
+
+    public void missingArguments(String command) {
+        out.printf("Missing arguments for the command \"%s\".", command);
+        out.println();
+    }
+
+    public void invalidTaskId(String idText) {
+        out.printf("Invalid task ID \"%s\". IDs must be numbers.", idText);
+        out.println();
+    }
+}
