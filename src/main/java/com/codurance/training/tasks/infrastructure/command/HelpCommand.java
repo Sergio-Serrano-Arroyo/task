@@ -12,7 +12,7 @@ public final class HelpCommand implements Command {
     @Override
     public void execute(String arguments) {
         out.println("Commands:");
-        out.println("  show");
+        out.println("  view by project");
         out.println("  add project <project name>");
         out.println("  add task <project name> [--id <task ID>] <task description>");
         out.println("  check <task ID>");

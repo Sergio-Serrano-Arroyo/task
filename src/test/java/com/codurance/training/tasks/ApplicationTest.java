@@ -41,12 +41,12 @@ public final class ApplicationTest {
 
     @Test
     public void showsThePromptBeforeEachCommandAndAfterTheLastOne() {
-        assertEquals("> > > ", run("show", "show"));
+        assertEquals("> > > ", run("view by project", "view by project"));
     }
 
     @Test
     public void showsNothingWhenThereAreNoProjects() {
-        assertEquals("", runWithoutPrompts("show"));
+        assertEquals("", runWithoutPrompts("view by project"));
     }
 
     @Test
@@ -59,7 +59,7 @@ public final class ApplicationTest {
                 "add task training Four Elements of Simple Design",
                 "add task training SOLID",
                 "add task training Coupling and Cohesion",
-                "show");
+                "view by project");
         assertEquals(lines(
                 "secrets",
                 "    [ ] 1: Eat more donuts.",
@@ -74,7 +74,7 @@ public final class ApplicationTest {
 
     @Test
     public void showsAProjectWithoutTasks() {
-        assertEquals(lines("secrets", ""), runWithoutPrompts("add project secrets", "show"));
+        assertEquals(lines("secrets", ""), runWithoutPrompts("add project secrets", "view by project"));
     }
 
     @Test
@@ -83,9 +83,9 @@ public final class ApplicationTest {
                 "add project secrets",
                 "add task secrets Eat more donuts.",
                 "check 1",
-                "show",
+                "view by project",
                 "uncheck 1",
-                "show");
+                "view by project");
         assertEquals(lines(
                 "secrets",
                 "    [x] 1: Eat more donuts.",
@@ -103,7 +103,7 @@ public final class ApplicationTest {
                 "add task one A",
                 "add task two B",
                 "check 2",
-                "show");
+                "view by project");
         assertEquals(lines(
                 "one",
                 "    [ ] 1: A",
@@ -135,7 +135,7 @@ public final class ApplicationTest {
                 "add task nope Something",
                 "add project secrets",
                 "add task secrets Eat more donuts.",
-                "show");
+                "view by project");
         assertEquals(lines(
                 "Could not find a project with the name \"nope\".",
                 "secrets",
@@ -152,7 +152,7 @@ public final class ApplicationTest {
     public void showsTheHelp() {
         assertEquals("> " + lines(
                 "Commands:",
-                "  show",
+                "  view by project",
                 "  add project <project name>",
                 "  add task <project name> [--id <task ID>] <task description>",
                 "  check <task ID>",
@@ -254,7 +254,7 @@ public final class ApplicationTest {
                 "add task secrets --id donuts Eat more donuts.",
                 "deadline donuts 2026-12-05",
                 "check donuts",
-                "show",
+                "view by project",
                 "uncheck donuts",
                 "today");
         assertEquals(lines(
@@ -272,7 +272,7 @@ public final class ApplicationTest {
                 "add project secrets",
                 "add task secrets --id 1 Eat more donuts.",
                 "add task secrets Destroy all humans.",
-                "show");
+                "view by project");
         assertEquals(lines(
                 "secrets",
                 "    [ ] 1: Eat more donuts.",
@@ -329,7 +329,7 @@ public final class ApplicationTest {
                 "add task one A",
                 "add task two B",
                 "delete 1",
-                "show",
+                "view by project",
                 "check 1");
         assertEquals(lines(
                 "one",
@@ -346,7 +346,7 @@ public final class ApplicationTest {
                 "add project secrets",
                 "add task secrets --id donuts Eat more donuts.",
                 "delete donuts",
-                "show");
+                "view by project");
         assertEquals(lines("secrets", ""), output);
     }
 
@@ -368,7 +368,7 @@ public final class ApplicationTest {
                 "add task secrets A",
                 "delete 1",
                 "add task secrets B",
-                "show");
+                "view by project");
         assertEquals(lines("secrets", "    [ ] 2: B", ""), output);
     }
 
@@ -386,5 +386,26 @@ public final class ApplicationTest {
     @Test
     public void reportsMissingArgumentsWhenDeleting() {
         assertEquals(lines("Missing arguments for the command \"delete\"."), runWithoutPrompts("delete"));
+    }
+
+    @Test
+    public void theOldShowCommandDoesNotExistAnymore() {
+        assertEquals(lines("I don't know what the command \"show\" is."), runWithoutPrompts("show"));
+    }
+
+    @Test
+    public void reportsAnUnknownView() {
+        assertEquals(lines(
+                "I don't know what the view \"colour\" is.",
+                "I don't know what the view \"project\" is."),
+                runWithoutPrompts("view by colour", "view project"));
+    }
+
+    @Test
+    public void reportsMissingArgumentsWhenViewing() {
+        assertEquals(lines(
+                "Missing arguments for the command \"view\".",
+                "Missing arguments for the command \"view\"."),
+                runWithoutPrompts("view", "view by"));
     }
 }

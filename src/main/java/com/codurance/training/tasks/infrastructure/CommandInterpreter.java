@@ -8,9 +8,9 @@ import com.codurance.training.tasks.infrastructure.command.Command;
 import com.codurance.training.tasks.infrastructure.command.DeadlineCommand;
 import com.codurance.training.tasks.infrastructure.command.DeleteCommand;
 import com.codurance.training.tasks.infrastructure.command.HelpCommand;
-import com.codurance.training.tasks.infrastructure.command.ShowCommand;
 import com.codurance.training.tasks.infrastructure.command.TodayCommand;
 import com.codurance.training.tasks.infrastructure.command.UncheckCommand;
+import com.codurance.training.tasks.infrastructure.command.ViewCommand;
 import java.io.PrintWriter;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -21,7 +21,7 @@ public final class CommandInterpreter {
 
     public CommandInterpreter(TaskManager manager, PrintWriter out) {
         this.messages = new ConsoleMessages(out);
-        commands.put("show", new ShowCommand(manager));
+        commands.put("view", new ViewCommand(manager, new ViewCatalog(), messages));
         commands.put("add", new AddCommand(manager, messages));
         commands.put("check", new CheckCommand(manager, messages));
         commands.put("uncheck", new UncheckCommand(manager, messages));

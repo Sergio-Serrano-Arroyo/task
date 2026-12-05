@@ -14,6 +14,11 @@ public final class ConsoleMessages {
         out.println();
     }
 
+    public void unknownView(String name) {
+        out.printf("I don't know what the view \"%s\" is.", name);
+        out.println();
+    }
+
     public void missingArguments(String command) {
         out.printf("Missing arguments for the command \"%s\".", command);
         out.println();
