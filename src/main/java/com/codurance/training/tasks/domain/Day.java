@@ -4,7 +4,7 @@ import com.codurance.training.tasks.record.Text;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 
-public final class Day {
+public final class Day implements Comparable<Day> {
     private final LocalDate date;
 
     public Day(String isoText) {
@@ -21,6 +21,11 @@ public final class Day {
 
     public Text asText() {
         return new Text(date.toString());
+    }
+
+    @Override
+    public int compareTo(Day other) {
+        return date.compareTo(other.date);
     }
 
     @Override

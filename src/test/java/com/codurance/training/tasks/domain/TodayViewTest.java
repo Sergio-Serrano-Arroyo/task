@@ -19,7 +19,7 @@ public final class TodayViewTest {
     }
 
     private void addTask(String description, String deadline) {
-        projects.addTask(new ProjectName("secrets"), new Description(description));
+        projects.addTask(new ProjectName("secrets"), new Description(description), new Day("2026-12-01"));
         if (!deadline.isEmpty()) {
             projects.assignDeadline(new TaskId(String.valueOf(count())), new Deadline(new Day(deadline)));
         }

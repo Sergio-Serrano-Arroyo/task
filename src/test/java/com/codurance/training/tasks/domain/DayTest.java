@@ -5,6 +5,7 @@ import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertTrue;
 
 public final class DayTest {
 
@@ -37,5 +38,12 @@ public final class DayTest {
     @Test(expected = InvalidDayException.class)
     public void rejectsAnotherDateFormat() {
         new Day("24/12/2026");
+    }
+
+    @Test
+    public void ordersDaysChronologically() {
+        assertTrue(new Day("2026-12-24").compareTo(new Day("2026-12-25")) < 0);
+        assertTrue(new Day("2027-01-01").compareTo(new Day("2026-12-25")) > 0);
+        assertEquals(0, new Day("2026-12-24").compareTo(new Day("2026-12-24")));
     }
 }

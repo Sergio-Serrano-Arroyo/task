@@ -13,8 +13,8 @@ public final class ByProjectViewTest {
         Projects projects = new Projects();
         projects.add(new Project(new ProjectName("secrets")));
         projects.add(new Project(new ProjectName("training")));
-        projects.addTask(new ProjectName("training"), new Description("SOLID"));
-        projects.addTask(new ProjectName("secrets"), new Description("Eat more donuts."));
+        projects.addTask(new ProjectName("training"), new Description("SOLID"), new Day("2026-12-01"));
+        projects.addTask(new ProjectName("secrets"), new Description("Eat more donuts."), new Day("2026-12-01"));
         ListingRecord listing = new ByProjectView().arrange(projects);
         assertEquals(2, listing.sections().size());
         assertEquals("secrets", listing.sections().get(0).title().value());

@@ -29,7 +29,7 @@ public final class TaskManager {
 
     public void addTask(ProjectName projectName, Description description) {
         try {
-            projects.addTask(projectName, description);
+            projects.addTask(projectName, description, calendar.today());
         } catch (ProjectNotFoundException e) {
             report.projectNotFound(projectName);
         }
@@ -37,7 +37,7 @@ public final class TaskManager {
 
     public void addTask(ProjectName projectName, TaskId id, Description description) {
         try {
-            projects.addTask(projectName, id, description);
+            projects.addTask(projectName, id, description, calendar.today());
         } catch (ProjectNotFoundException e) {
             report.projectNotFound(projectName);
         } catch (DuplicateTaskIdException e) {

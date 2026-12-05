@@ -12,17 +12,17 @@ public final class Projects implements Iterable<Project> {
         projects.put(project.name(), project);
     }
 
-    public void addTask(ProjectName projectName, Description description) {
+    public void addTask(ProjectName projectName, Description description, Day createdOn) {
         Project project = projectNamed(projectName);
-        project.add(new Task(nextId(), description));
+        project.add(new Task(nextId(), description, createdOn));
     }
 
-    public void addTask(ProjectName projectName, TaskId id, Description description) {
+    public void addTask(ProjectName projectName, TaskId id, Description description, Day createdOn) {
         Project project = projectNamed(projectName);
         if (ownerOrNull(id) != null) {
             throw new DuplicateTaskIdException();
         }
-        project.add(new Task(id, description));
+        project.add(new Task(id, description, createdOn));
     }
 
     public void check(TaskId id) {
