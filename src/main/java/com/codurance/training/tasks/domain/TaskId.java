@@ -6,7 +6,7 @@ public final class TaskId {
     private final String value;
 
     public TaskId(String value) {
-        if (!value.matches("[0-9]+")) {
+        if (!value.matches("[A-Za-z0-9]+")) {
             throw new InvalidTaskIdException();
         }
         this.value = value;

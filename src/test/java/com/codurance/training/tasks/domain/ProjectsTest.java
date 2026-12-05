@@ -97,4 +97,34 @@ public final class ProjectsTest {
         }
         return found;
     }
+
+    @Test
+    public void addsATaskWithACustomId() {
+        projects.addTask(new ProjectName("secrets"), new TaskId("donuts"), new Description("Eat more donuts."));
+        assertEquals("donuts", onlyTaskOf("secrets").id().value());
+    }
+
+    @Test(expected = DuplicateTaskIdException.class)
+    public void rejectsACustomIdAlreadyUsedInAnotherProject() {
+        projects.addTask(new ProjectName("secrets"), new TaskId("donuts"), new Description("Eat more donuts."));
+        projects.addTask(new ProjectName("training"), new TaskId("donuts"), new Description("SOLID"));
+    }
+
+    @Test(expected = DuplicateTaskIdException.class)
+    public void rejectsACustomIdAlreadyGivenAutomatically() {
+        projects.addTask(new ProjectName("secrets"), new Description("Eat more donuts."));
+        projects.addTask(new ProjectName("training"), new TaskId("1"), new Description("SOLID"));
+    }
+
+    @Test(expected = ProjectNotFoundException.class)
+    public void rejectsACustomIdTaskForAnUnknownProject() {
+        projects.addTask(new ProjectName("nope"), new TaskId("donuts"), new Description("Eat more donuts."));
+    }
+
+    @Test
+    public void automaticIdsSkipTheCustomOnes() {
+        projects.addTask(new ProjectName("secrets"), new TaskId("1"), new Description("Eat more donuts."));
+        projects.addTask(new ProjectName("training"), new Description("SOLID"));
+        assertEquals("2", onlyTaskOf("training").id().value());
+    }
 }

@@ -21,6 +21,11 @@ public final class RecordingReport implements Report {
     }
 
     @Override
+    public void duplicatedTaskId(TaskId id) {
+        events.add("duplicatedTaskId:" + id.asText().value());
+    }
+
+    @Override
     public void listing(ListingRecord listing) {
         events.add("listing");
         lastListing = listing;

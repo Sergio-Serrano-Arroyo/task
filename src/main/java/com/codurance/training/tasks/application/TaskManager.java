@@ -3,6 +3,7 @@ package com.codurance.training.tasks.application;
 import com.codurance.training.tasks.domain.Calendar;
 import com.codurance.training.tasks.domain.Deadline;
 import com.codurance.training.tasks.domain.Description;
+import com.codurance.training.tasks.domain.DuplicateTaskIdException;
 import com.codurance.training.tasks.domain.Project;
 import com.codurance.training.tasks.domain.ProjectName;
 import com.codurance.training.tasks.domain.ProjectNotFoundException;
@@ -31,6 +32,16 @@ public final class TaskManager {
             projects.addTask(projectName, description);
         } catch (ProjectNotFoundException e) {
             report.projectNotFound(projectName);
+        }
+    }
+
+    public void addTask(ProjectName projectName, TaskId id, Description description) {
+        try {
+            projects.addTask(projectName, id, description);
+        } catch (ProjectNotFoundException e) {
+            report.projectNotFound(projectName);
+        } catch (DuplicateTaskIdException e) {
+            report.duplicatedTaskId(id);
         }
     }
 

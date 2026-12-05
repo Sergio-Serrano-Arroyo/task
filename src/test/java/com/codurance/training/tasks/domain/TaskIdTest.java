@@ -28,8 +28,18 @@ public final class TaskIdTest {
         new TaskId("");
     }
 
+    @Test
+    public void acceptsLettersAndDigits() {
+        assertEquals("Donuts2", new TaskId("Donuts2").asText().value());
+    }
+
     @Test(expected = InvalidTaskIdException.class)
-    public void rejectsANonNumericId() {
-        new TaskId("abc");
+    public void rejectsSpaces() {
+        new TaskId("eat donuts");
+    }
+
+    @Test(expected = InvalidTaskIdException.class)
+    public void rejectsSpecialCharacters() {
+        new TaskId("eat-donuts");
     }
 }

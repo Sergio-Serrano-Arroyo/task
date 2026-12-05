@@ -25,7 +25,7 @@ public final class ConsoleMessages {
     }
 
     public void invalidTaskId(String idText) {
-        out.printf("Invalid task ID \"%s\". IDs must be numbers.", idText);
+        out.printf("Invalid task ID \"%s\". IDs may only contain letters and digits.", idText);
         out.println();
     }
 }

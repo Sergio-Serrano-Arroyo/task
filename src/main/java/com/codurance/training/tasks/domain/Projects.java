@@ -13,11 +13,16 @@ public final class Projects implements Iterable<Project> {
     }
 
     public void addTask(ProjectName projectName, Description description) {
-        Project project = projects.get(projectName);
-        if (project == null) {
-            throw new ProjectNotFoundException();
-        }
+        Project project = projectNamed(projectName);
         project.add(new Task(nextId(), description));
+    }
+
+    public void addTask(ProjectName projectName, TaskId id, Description description) {
+        Project project = projectNamed(projectName);
+        if (findOrNull(id) != null) {
+            throw new DuplicateTaskIdException();
+        }
+        project.add(new Task(id, description));
     }
 
     public void check(TaskId id) {
@@ -37,7 +42,23 @@ public final class Projects implements Iterable<Project> {
         return projects.values().iterator();
     }
 
+    private Project projectNamed(ProjectName name) {
+        Project project = projects.get(name);
+        if (project == null) {
+            throw new ProjectNotFoundException();
+        }
+        return project;
+    }
+
     private Task find(TaskId id) {
+        Task found = findOrNull(id);
+        if (found == null) {
+            throw new TaskNotFoundException();
+        }
+        return found;
+    }
+
+    private Task findOrNull(TaskId id) {
         Task found = null;
         for (Project project : projects.values()) {
             Task candidate = project.findOrNull(id);
@@ -45,14 +66,16 @@ public final class Projects implements Iterable<Project> {
                 found = candidate;
             }
         }
-        if (found == null) {
-            throw new TaskNotFoundException();
-        }
         return found;
     }
 
     private TaskId nextId() {
         lastId++;
-        return new TaskId(String.valueOf(lastId));
+        TaskId candidate = new TaskId(String.valueOf(lastId));
+        while (findOrNull(candidate) != null) {
+            lastId++;
+            candidate = new TaskId(String.valueOf(lastId));
+        }
+        return candidate;
     }
 }

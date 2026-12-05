@@ -154,7 +154,7 @@ public final class ApplicationTest {
                 "Commands:",
                 "  show",
                 "  add project <project name>",
-                "  add task <project name> <task description>",
+                "  add task <project name> [--id <task ID>] <task description>",
                 "  check <task ID>",
                 "  uncheck <task ID>",
                 "  deadline <task ID> <date>",
@@ -190,7 +190,7 @@ public final class ApplicationTest {
 
     @Test
     public void reportsAnInvalidTaskIdWhenAssigningADeadline() {
-        assertEquals(lines("Invalid task ID \"abc\". IDs must be numbers."), runWithoutPrompts("deadline abc 2026-12-24"));
+        assertEquals(lines("Invalid task ID \"do-nuts\". IDs may only contain letters and digits."), runWithoutPrompts("deadline do-nuts 2026-12-24"));
     }
 
     @Test
@@ -244,5 +244,79 @@ public final class ApplicationTest {
                 "deadline 1 2026-12-06",
                 "today");
         assertEquals("", output);
+    }
+
+    @Test
+    public void usesACustomIdInAllTheCommands() {
+        String output = runWithoutPrompts(
+                "add project secrets",
+                "add task secrets --id donuts Eat more donuts.",
+                "deadline donuts 2026-12-05",
+                "check donuts",
+                "show",
+                "uncheck donuts",
+                "today");
+        assertEquals(lines(
+                "secrets",
+                "    [x] donuts: Eat more donuts.",
+                "",
+                "2026-12-05",
+                "    [ ] donuts: Eat more donuts.",
+                ""), output);
+    }
+
+    @Test
+    public void automaticIdsSkipTheOnesAlreadyInUse() {
+        String output = runWithoutPrompts(
+                "add project secrets",
+                "add task secrets --id 1 Eat more donuts.",
+                "add task secrets Destroy all humans.",
+                "show");
+        assertEquals(lines(
+                "secrets",
+                "    [ ] 1: Eat more donuts.",
+                "    [ ] 2: Destroy all humans.",
+                ""), output);
+    }
+
+    @Test
+    public void rejectsACustomIdAlreadyInUse() {
+        String output = runWithoutPrompts(
+                "add project one",
+                "add project two",
+                "add task one --id donuts A",
+                "add task two --id donuts B",
+                "add task two C",
+                "add task two E",
+                "add task two --id 2 D");
+        assertEquals(lines(
+                "A task with the ID \"donuts\" already exists.",
+                "A task with the ID \"2\" already exists."), output);
+    }
+
+    @Test
+    public void rejectsACustomIdWithSpecialCharacters() {
+        assertEquals(lines("Invalid task ID \"do-nuts\". IDs may only contain letters and digits."),
+                runWithoutPrompts("add project secrets", "add task secrets --id do-nuts Eat more donuts."));
+    }
+
+    @Test
+    public void reportsMissingArgumentsWhenAddingATaskWithAnId() {
+        assertEquals(lines(
+                "Missing arguments for the command \"add task\".",
+                "Missing arguments for the command \"add task\"."),
+                runWithoutPrompts("add project secrets", "add task secrets --id", "add task secrets --id donuts"));
+    }
+
+    @Test
+    public void reportsAnUnknownProjectWhenAddingATaskWithAnId() {
+        assertEquals(lines("Could not find a project with the name \"nope\"."),
+                runWithoutPrompts("add task nope --id donuts Something"));
+    }
+
+    @Test
+    public void reportsAnInvalidTaskIdWhenChecking() {
+        assertEquals(lines("Invalid task ID \"do-nuts\". IDs may only contain letters and digits."),
+                runWithoutPrompts("check do-nuts"));
     }
 }

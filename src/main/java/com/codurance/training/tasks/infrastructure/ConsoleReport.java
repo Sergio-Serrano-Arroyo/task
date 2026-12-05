@@ -28,6 +28,12 @@ public final class ConsoleReport implements Report {
     }
 
     @Override
+    public void duplicatedTaskId(TaskId id) {
+        out.printf("A task with the ID \"%s\" already exists.", id.asText().value());
+        out.println();
+    }
+
+    @Override
     public void listing(ListingRecord listing) {
         for (SectionRecord section : listing.sections()) {
             out.println(section.title().value());

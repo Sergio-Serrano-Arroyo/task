@@ -74,4 +74,18 @@ public final class TaskManagerTest {
         assertEquals("2026-12-05", report.lastListing().sections().get(0).title().value());
         assertEquals("1", report.lastListing().sections().get(0).tasks().get(0).id().value());
     }
+
+    @Test
+    public void reportsADuplicatedTaskId() {
+        manager.addProject(new ProjectName("secrets"));
+        manager.addTask(new ProjectName("secrets"), new TaskId("donuts"), new Description("Eat more donuts."));
+        manager.addTask(new ProjectName("secrets"), new TaskId("donuts"), new Description("Again"));
+        assertEquals("duplicatedTaskId:donuts", report.events().get(0));
+    }
+
+    @Test
+    public void reportsAnUnknownProjectWhenAddingATaskWithAnId() {
+        manager.addTask(new ProjectName("nope"), new TaskId("donuts"), new Description("Something"));
+        assertEquals("projectNotFound:nope", report.events().get(0));
+    }
 }

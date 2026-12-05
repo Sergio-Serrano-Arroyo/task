@@ -9,5 +9,7 @@ public interface Report {
 
     void taskNotFound(TaskId id);
 
+    void duplicatedTaskId(TaskId id);
+
     void listing(ListingRecord listing);
 }
