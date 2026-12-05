@@ -1,0 +1,50 @@
+package com.codurance.training.tasks.application;
+
+import com.codurance.training.tasks.domain.Description;
+import com.codurance.training.tasks.domain.ProjectName;
+import com.codurance.training.tasks.domain.TaskId;
+import com.codurance.training.tasks.domain.view.ByProjectView;
+import org.junit.Before;
+import org.junit.Test;
+
+import static org.junit.Assert.assertEquals;
+
+public final class TaskManagerTest {
+    private RecordingReport report;
+    private TaskManager manager;
+
+    @Before
+    public void createManager() {
+        report = new RecordingReport();
+        manager = new TaskManager(report);
+    }
+
+    @Test
+    public void reportsAnUnknownProjectWhenAddingATask() {
+        manager.addTask(new ProjectName("nope"), new Description("Something"));
+        assertEquals("projectNotFound:nope", report.events().get(0));
+    }
+
+    @Test
+    public void reportsAnUnknownTaskWhenChecking() {
+        manager.check(new TaskId("5"));
+        assertEquals("taskNotFound:5", report.events().get(0));
+    }
+
+    @Test
+    public void reportsAnUnknownTaskWhenUnchecking() {
+        manager.uncheck(new TaskId("5"));
+        assertEquals("taskNotFound:5", report.events().get(0));
+    }
+
+    @Test
+    public void reportsTheListingOfTheRequestedView() {
+        manager.addProject(new ProjectName("secrets"));
+        manager.addTask(new ProjectName("secrets"), new Description("Eat more donuts."));
+        manager.check(new TaskId("1"));
+        manager.view(new ByProjectView());
+        assertEquals("secrets", report.lastListing().sections().get(0).title().value());
+        assertEquals("Eat more donuts.", report.lastListing().sections().get(0).tasks().get(0).description().value());
+        assertEquals(true, report.lastListing().sections().get(0).tasks().get(0).isDone());
+    }
+}

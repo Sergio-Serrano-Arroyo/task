@@ -1,0 +1,72 @@
+package com.codurance.training.tasks.domain;
+
+import com.codurance.training.tasks.record.TaskRecord;
+import org.junit.Before;
+import org.junit.Test;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+public final class ProjectsTest {
+    private Projects projects;
+
+    @Before
+    public void createProjects() {
+        projects = new Projects();
+        projects.add(new Project(new ProjectName("secrets")));
+        projects.add(new Project(new ProjectName("training")));
+    }
+
+    private TaskRecord onlyTaskOf(String projectName) {
+        TaskRecord found = null;
+        for (Project project : projects) {
+            if (project.name().equals(new ProjectName(projectName))) {
+                found = project.toRecord().tasks().get(0);
+            }
+        }
+        return found;
+    }
+
+    @Test
+    public void givesSequentialIdsAcrossProjects() {
+        projects.addTask(new ProjectName("secrets"), new Description("Eat more donuts."));
+        projects.addTask(new ProjectName("training"), new Description("SOLID"));
+        assertEquals("1", onlyTaskOf("secrets").id().value());
+        assertEquals("2", onlyTaskOf("training").id().value());
+    }
+
+    @Test(expected = ProjectNotFoundException.class)
+    public void rejectsATaskForAnUnknownProject() {
+        projects.addTask(new ProjectName("nope"), new Description("Something"));
+    }
+
+    @Test
+    public void doesNotConsumeAnIdWhenTheProjectIsUnknown() {
+        try {
+            projects.addTask(new ProjectName("nope"), new Description("Something"));
+        } catch (ProjectNotFoundException e) {
+            projects.addTask(new ProjectName("secrets"), new Description("Eat more donuts."));
+        }
+        assertEquals("1", onlyTaskOf("secrets").id().value());
+    }
+
+    @Test
+    public void checksAndUnchecksATask() {
+        projects.addTask(new ProjectName("secrets"), new Description("Eat more donuts."));
+        projects.check(new TaskId("1"));
+        assertTrue(onlyTaskOf("secrets").isDone());
+        projects.uncheck(new TaskId("1"));
+        assertFalse(onlyTaskOf("secrets").isDone());
+    }
+
+    @Test(expected = TaskNotFoundException.class)
+    public void rejectsCheckingAnUnknownTask() {
+        projects.check(new TaskId("9"));
+    }
+
+    @Test(expected = TaskNotFoundException.class)
+    public void rejectsUncheckingAnUnknownTask() {
+        projects.uncheck(new TaskId("9"));
+    }
+}
