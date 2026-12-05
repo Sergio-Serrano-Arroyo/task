@@ -13,6 +13,8 @@ public final class HelpCommand implements Command {
     public void execute(String arguments) {
         out.println("Commands:");
         out.println("  view by project");
+        out.println("  view by date");
+        out.println("  view by deadline");
         out.println("  add project <project name>");
         out.println("  add task <project name> [--id <task ID>] <task description>");
         out.println("  check <task ID>");

@@ -1,5 +1,7 @@
 package com.codurance.training.tasks.infrastructure;
 
+import com.codurance.training.tasks.domain.view.ByDateView;
+import com.codurance.training.tasks.domain.view.ByDeadlineView;
 import com.codurance.training.tasks.domain.view.ByProjectView;
 import com.codurance.training.tasks.domain.view.View;
 import java.util.LinkedHashMap;
@@ -10,6 +12,8 @@ public final class ViewCatalog {
 
     public ViewCatalog() {
         views.put("project", new ByProjectView());
+        views.put("date", new ByDateView());
+        views.put("deadline", new ByDeadlineView());
     }
 
     public View findOrNull(String name) {

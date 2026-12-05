@@ -1,7 +1,9 @@
 package com.codurance.training.tasks;
 
+import com.codurance.training.tasks.domain.Calendar;
 import com.codurance.training.tasks.domain.Day;
 import com.codurance.training.tasks.domain.FixedCalendar;
+import com.codurance.training.tasks.domain.SequenceCalendar;
 import java.io.BufferedReader;
 import java.io.StringReader;
 import java.io.StringWriter;
@@ -14,6 +16,10 @@ import static org.junit.Assert.assertEquals;
 public final class ApplicationTest {
 
     private String run(String... commands) {
+        return runWith(new FixedCalendar(new Day("2026-12-05")), commands);
+    }
+
+    private String runWith(Calendar calendar, String... commands) {
         StringBuilder input = new StringBuilder();
         for (String command : commands) {
             input.append(command).append(lineSeparator());
@@ -21,8 +27,7 @@ public final class ApplicationTest {
         input.append("quit").append(lineSeparator());
         StringWriter output = new StringWriter();
         PrintWriter writer = new PrintWriter(output);
-        new TaskList(new BufferedReader(new StringReader(input.toString())), writer,
-                new FixedCalendar(new Day("2026-12-05"))).run();
+        new TaskList(new BufferedReader(new StringReader(input.toString())), writer, calendar).run();
         writer.flush();
         return output.toString();
     }
@@ -153,6 +158,8 @@ public final class ApplicationTest {
         assertEquals("> " + lines(
                 "Commands:",
                 "  view by project",
+                "  view by date",
+                "  view by deadline",
                 "  add project <project name>",
                 "  add task <project name> [--id <task ID>] <task description>",
                 "  check <task ID>",
@@ -407,5 +414,70 @@ public final class ApplicationTest {
                 "Missing arguments for the command \"view\".",
                 "Missing arguments for the command \"view\"."),
                 runWithoutPrompts("view", "view by"));
+    }
+
+    @Test
+    public void viewByDateGroupsTheTasksByTheDayTheyWereCreated() {
+        Calendar calendar = new SequenceCalendar("2026-12-03", "2026-12-01", "2026-12-03", "2026-12-01");
+        String output = runWith(calendar,
+                "add project one",
+                "add project two",
+                "add task one A",
+                "add task one B",
+                "add task two C",
+                "add task two D",
+                "check 3",
+                "view by date").replace("> ", "");
+        assertEquals(lines(
+                "2026-12-01",
+                "    [ ] 2: B",
+                "    [ ] 4: D",
+                "",
+                "2026-12-03",
+                "    [ ] 1: A",
+                "    [x] 3: C",
+                ""), output);
+    }
+
+    @Test
+    public void viewByDeadlineGroupsTheTasksByDeadlineWithoutDeadlineLast() {
+        String output = runWithoutPrompts(
+                "add project one",
+                "add project two",
+                "add task one A",
+                "add task one B",
+                "add task two C",
+                "add task two D",
+                "deadline 1 2026-12-24",
+                "deadline 3 2026-12-06",
+                "deadline 4 2026-12-24",
+                "view by deadline");
+        assertEquals(lines(
+                "2026-12-06",
+                "    [ ] 3: C",
+                "",
+                "2026-12-24",
+                "    [ ] 1: A",
+                "    [ ] 4: D",
+                "",
+                "No deadline",
+                "    [ ] 2: B",
+                ""), output);
+    }
+
+    @Test
+    public void viewByDeadlineShowsTheNewDeadlineAfterChangingIt() {
+        String output = runWithoutPrompts(
+                "add project one",
+                "add task one A",
+                "deadline 1 2026-12-24",
+                "deadline 1 2026-12-10",
+                "view by deadline");
+        assertEquals(lines("2026-12-10", "    [ ] 1: A", ""), output);
+    }
+
+    @Test
+    public void viewsShowNothingWithoutTasks() {
+        assertEquals("", runWithoutPrompts("view by date", "view by deadline"));
     }
 }
