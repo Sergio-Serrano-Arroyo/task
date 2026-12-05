@@ -159,6 +159,7 @@ public final class ApplicationTest {
                 "  uncheck <task ID>",
                 "  deadline <task ID> <date>",
                 "  today",
+                "  delete <task ID>",
                 "") + "> ", run("help"));
     }
 
@@ -318,5 +319,72 @@ public final class ApplicationTest {
     public void reportsAnInvalidTaskIdWhenChecking() {
         assertEquals(lines("Invalid task ID \"do-nuts\". IDs may only contain letters and digits."),
                 runWithoutPrompts("check do-nuts"));
+    }
+
+    @Test
+    public void deletesATaskPermanently() {
+        String output = runWithoutPrompts(
+                "add project one",
+                "add project two",
+                "add task one A",
+                "add task two B",
+                "delete 1",
+                "show",
+                "check 1");
+        assertEquals(lines(
+                "one",
+                "",
+                "two",
+                "    [ ] 2: B",
+                "",
+                "Could not find a task with an ID of 1."), output);
+    }
+
+    @Test
+    public void deletesATaskWithACustomId() {
+        String output = runWithoutPrompts(
+                "add project secrets",
+                "add task secrets --id donuts Eat more donuts.",
+                "delete donuts",
+                "show");
+        assertEquals(lines("secrets", ""), output);
+    }
+
+    @Test
+    public void aDeletedTaskDoesNotAppearInToday() {
+        String output = runWithoutPrompts(
+                "add project secrets",
+                "add task secrets Eat more donuts.",
+                "deadline 1 2026-12-05",
+                "delete 1",
+                "today");
+        assertEquals("", output);
+    }
+
+    @Test
+    public void doesNotReuseTheIdOfADeletedTask() {
+        String output = runWithoutPrompts(
+                "add project secrets",
+                "add task secrets A",
+                "delete 1",
+                "add task secrets B",
+                "show");
+        assertEquals(lines("secrets", "    [ ] 2: B", ""), output);
+    }
+
+    @Test
+    public void reportsAnUnknownTaskWhenDeleting() {
+        assertEquals(lines("Could not find a task with an ID of 4."), runWithoutPrompts("delete 4"));
+    }
+
+    @Test
+    public void reportsAnInvalidTaskIdWhenDeleting() {
+        assertEquals(lines("Invalid task ID \"do-nuts\". IDs may only contain letters and digits."),
+                runWithoutPrompts("delete do-nuts"));
+    }
+
+    @Test
+    public void reportsMissingArgumentsWhenDeleting() {
+        assertEquals(lines("Missing arguments for the command \"delete\"."), runWithoutPrompts("delete"));
     }
 }

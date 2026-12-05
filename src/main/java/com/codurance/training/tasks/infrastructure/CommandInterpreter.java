@@ -6,6 +6,7 @@ import com.codurance.training.tasks.infrastructure.command.Arguments;
 import com.codurance.training.tasks.infrastructure.command.CheckCommand;
 import com.codurance.training.tasks.infrastructure.command.Command;
 import com.codurance.training.tasks.infrastructure.command.DeadlineCommand;
+import com.codurance.training.tasks.infrastructure.command.DeleteCommand;
 import com.codurance.training.tasks.infrastructure.command.HelpCommand;
 import com.codurance.training.tasks.infrastructure.command.ShowCommand;
 import com.codurance.training.tasks.infrastructure.command.TodayCommand;
@@ -26,6 +27,7 @@ public final class CommandInterpreter {
         commands.put("uncheck", new UncheckCommand(manager, messages));
         commands.put("deadline", new DeadlineCommand(manager, messages));
         commands.put("today", new TodayCommand(manager));
+        commands.put("delete", new DeleteCommand(manager, messages));
         commands.put("help", new HelpCommand(out));
     }
 

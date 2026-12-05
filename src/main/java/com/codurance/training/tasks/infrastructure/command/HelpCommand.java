@@ -19,6 +19,7 @@ public final class HelpCommand implements Command {
         out.println("  uncheck <task ID>");
         out.println("  deadline <task ID> <date>");
         out.println("  today");
+        out.println("  delete <task ID>");
         out.println();
     }
 }

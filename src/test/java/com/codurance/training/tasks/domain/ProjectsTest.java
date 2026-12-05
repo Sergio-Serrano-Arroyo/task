@@ -127,4 +127,31 @@ public final class ProjectsTest {
         projects.addTask(new ProjectName("training"), new Description("SOLID"));
         assertEquals("2", onlyTaskOf("training").id().value());
     }
+
+    @Test
+    public void deletesATask() {
+        projects.addTask(new ProjectName("secrets"), new Description("Eat more donuts."));
+        projects.delete(new TaskId("1"));
+        assertEquals(0, projects.iterator().next().toRecord().tasks().size());
+    }
+
+    @Test(expected = TaskNotFoundException.class)
+    public void rejectsDeletingAnUnknownTask() {
+        projects.delete(new TaskId("9"));
+    }
+
+    @Test(expected = TaskNotFoundException.class)
+    public void aDeletedTaskCannotBeCheckedAnymore() {
+        projects.addTask(new ProjectName("secrets"), new Description("Eat more donuts."));
+        projects.delete(new TaskId("1"));
+        projects.check(new TaskId("1"));
+    }
+
+    @Test
+    public void aDeletedIdCanBeUsedAgainAsCustomId() {
+        projects.addTask(new ProjectName("secrets"), new TaskId("donuts"), new Description("Eat more donuts."));
+        projects.delete(new TaskId("donuts"));
+        projects.addTask(new ProjectName("secrets"), new TaskId("donuts"), new Description("Again"));
+        assertEquals("Again", projects.iterator().next().toRecord().tasks().get(0).description().value());
+    }
 }

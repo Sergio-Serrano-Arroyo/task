@@ -88,4 +88,19 @@ public final class TaskManagerTest {
         manager.addTask(new ProjectName("nope"), new TaskId("donuts"), new Description("Something"));
         assertEquals("projectNotFound:nope", report.events().get(0));
     }
+
+    @Test
+    public void reportsAnUnknownTaskWhenDeleting() {
+        manager.delete(new TaskId("5"));
+        assertEquals("taskNotFound:5", report.events().get(0));
+    }
+
+    @Test
+    public void deletedTasksDisappearFromTheView() {
+        manager.addProject(new ProjectName("secrets"));
+        manager.addTask(new ProjectName("secrets"), new Description("Eat more donuts."));
+        manager.delete(new TaskId("1"));
+        manager.view(new ByProjectView());
+        assertEquals(0, report.lastListing().sections().get(0).tasks().size());
+    }
 }

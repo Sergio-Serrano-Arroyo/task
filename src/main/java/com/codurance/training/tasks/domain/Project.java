@@ -24,6 +24,10 @@ public final class Project implements Iterable<Task> {
         tasks.put(task.id(), task);
     }
 
+    public void remove(TaskId id) {
+        tasks.remove(id);
+    }
+
     public Task findOrNull(TaskId id) {
         return tasks.get(id);
     }

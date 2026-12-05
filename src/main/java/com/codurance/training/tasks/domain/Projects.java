@@ -19,7 +19,7 @@ public final class Projects implements Iterable<Project> {
 
     public void addTask(ProjectName projectName, TaskId id, Description description) {
         Project project = projectNamed(projectName);
-        if (findOrNull(id) != null) {
+        if (ownerOrNull(id) != null) {
             throw new DuplicateTaskIdException();
         }
         project.add(new Task(id, description));
@@ -37,6 +37,10 @@ public final class Projects implements Iterable<Project> {
         find(id).assignDeadline(deadline);
     }
 
+    public void delete(TaskId id) {
+        ownerOf(id).remove(id);
+    }
+
     @Override
     public Iterator<Project> iterator() {
         return projects.values().iterator();
@@ -51,28 +55,31 @@ public final class Projects implements Iterable<Project> {
     }
 
     private Task find(TaskId id) {
-        Task found = findOrNull(id);
-        if (found == null) {
-            throw new TaskNotFoundException();
-        }
-        return found;
+        return ownerOf(id).findOrNull(id);
     }
 
-    private Task findOrNull(TaskId id) {
-        Task found = null;
+    private Project ownerOf(TaskId id) {
+        Project owner = ownerOrNull(id);
+        if (owner == null) {
+            throw new TaskNotFoundException();
+        }
+        return owner;
+    }
+
+    private Project ownerOrNull(TaskId id) {
+        Project owner = null;
         for (Project project : projects.values()) {
-            Task candidate = project.findOrNull(id);
-            if (candidate != null) {
-                found = candidate;
+            if (project.findOrNull(id) != null) {
+                owner = project;
             }
         }
-        return found;
+        return owner;
     }
 
     private TaskId nextId() {
         lastId++;
         TaskId candidate = new TaskId(String.valueOf(lastId));
-        while (findOrNull(candidate) != null) {
+        while (ownerOrNull(candidate) != null) {
             lastId++;
             candidate = new TaskId(String.valueOf(lastId));
         }

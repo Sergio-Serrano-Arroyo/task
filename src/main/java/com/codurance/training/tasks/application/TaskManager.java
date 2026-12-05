@@ -69,6 +69,14 @@ public final class TaskManager {
         }
     }
 
+    public void delete(TaskId id) {
+        try {
+            projects.delete(id);
+        } catch (TaskNotFoundException e) {
+            report.taskNotFound(id);
+        }
+    }
+
     public void today() {
         view(new TodayView(calendar.today()));
     }
