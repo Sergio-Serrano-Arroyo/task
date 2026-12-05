@@ -69,4 +69,32 @@ public final class ProjectsTest {
     public void rejectsUncheckingAnUnknownTask() {
         projects.uncheck(new TaskId("9"));
     }
+
+    @Test
+    public void aTaskHasNoDeadlineAtFirst() {
+        projects.addTask(new ProjectName("secrets"), new Description("Eat more donuts."));
+        assertEquals(new Deadline(), taskNamed("secrets", "1").deadline());
+    }
+
+    @Test
+    public void assignsADeadlineToATask() {
+        projects.addTask(new ProjectName("secrets"), new Description("Eat more donuts."));
+        projects.assignDeadline(new TaskId("1"), new Deadline(new Day("2026-12-24")));
+        assertEquals(new Deadline(new Day("2026-12-24")), taskNamed("secrets", "1").deadline());
+    }
+
+    @Test(expected = TaskNotFoundException.class)
+    public void rejectsAssigningADeadlineToAnUnknownTask() {
+        projects.assignDeadline(new TaskId("9"), new Deadline(new Day("2026-12-24")));
+    }
+
+    private Task taskNamed(String projectName, String id) {
+        Task found = null;
+        for (Project project : projects) {
+            if (project.name().equals(new ProjectName(projectName))) {
+                found = project.findOrNull(new TaskId(id));
+            }
+        }
+        return found;
+    }
 }

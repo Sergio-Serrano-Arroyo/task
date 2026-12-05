@@ -28,6 +28,10 @@ public final class Projects implements Iterable<Project> {
         find(id).uncheck();
     }
 
+    public void assignDeadline(TaskId id, Deadline deadline) {
+        find(id).assignDeadline(deadline);
+    }
+
     @Override
     public Iterator<Project> iterator() {
         return projects.values().iterator();

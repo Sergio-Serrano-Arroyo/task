@@ -1,5 +1,7 @@
 package com.codurance.training.tasks.application;
 
+import com.codurance.training.tasks.domain.Day;
+import com.codurance.training.tasks.domain.Deadline;
 import com.codurance.training.tasks.domain.Description;
 import com.codurance.training.tasks.domain.ProjectName;
 import com.codurance.training.tasks.domain.TaskId;
@@ -46,5 +48,19 @@ public final class TaskManagerTest {
         assertEquals("secrets", report.lastListing().sections().get(0).title().value());
         assertEquals("Eat more donuts.", report.lastListing().sections().get(0).tasks().get(0).description().value());
         assertEquals(true, report.lastListing().sections().get(0).tasks().get(0).isDone());
+    }
+
+    @Test
+    public void reportsAnUnknownTaskWhenAssigningADeadline() {
+        manager.assignDeadline(new TaskId("5"), new Deadline(new Day("2026-12-24")));
+        assertEquals("taskNotFound:5", report.events().get(0));
+    }
+
+    @Test
+    public void reportsNothingWhenTheDeadlineIsAssigned() {
+        manager.addProject(new ProjectName("secrets"));
+        manager.addTask(new ProjectName("secrets"), new Description("Eat more donuts."));
+        manager.assignDeadline(new TaskId("1"), new Deadline(new Day("2026-12-24")));
+        assertEquals(0, report.events().size());
     }
 }

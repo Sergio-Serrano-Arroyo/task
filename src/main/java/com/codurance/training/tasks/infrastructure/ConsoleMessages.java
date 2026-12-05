@@ -19,6 +19,11 @@ public final class ConsoleMessages {
         out.println();
     }
 
+    public void invalidDay(String dayText) {
+        out.printf("Invalid date \"%s\". Use the format yyyy-MM-dd.", dayText);
+        out.println();
+    }
+
     public void invalidTaskId(String idText) {
         out.printf("Invalid task ID \"%s\". IDs must be numbers.", idText);
         out.println();

@@ -6,6 +6,7 @@ public final class Task {
     private final TaskId id;
     private final Description description;
     private boolean done;
+    private Deadline deadline = new Deadline();
 
     public Task(TaskId id, Description description) {
         this.id = id;
@@ -15,6 +16,14 @@ public final class Task {
 
     public TaskId id() {
         return id;
+    }
+
+    public Deadline deadline() {
+        return deadline;
+    }
+
+    public void assignDeadline(Deadline deadline) {
+        this.deadline = deadline;
     }
 
     public void check() {

@@ -1,5 +1,6 @@
 package com.codurance.training.tasks.application;
 
+import com.codurance.training.tasks.domain.Deadline;
 import com.codurance.training.tasks.domain.Description;
 import com.codurance.training.tasks.domain.Project;
 import com.codurance.training.tasks.domain.ProjectName;
@@ -40,6 +41,14 @@ public final class TaskManager {
     public void uncheck(TaskId id) {
         try {
             projects.uncheck(id);
+        } catch (TaskNotFoundException e) {
+            report.taskNotFound(id);
+        }
+    }
+
+    public void assignDeadline(TaskId id, Deadline deadline) {
+        try {
+            projects.assignDeadline(id, deadline);
         } catch (TaskNotFoundException e) {
             report.taskNotFound(id);
         }

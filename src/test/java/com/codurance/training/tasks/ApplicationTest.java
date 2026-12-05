@@ -154,6 +154,45 @@ public final class ApplicationTest {
                 "  add task <project name> <task description>",
                 "  check <task ID>",
                 "  uncheck <task ID>",
+                "  deadline <task ID> <date>",
                 "") + "> ", run("help"));
+    }
+
+    @Test
+    public void assignsADeadlineToAnExistingTaskWithoutPrintingAnything() {
+        String output = runWithoutPrompts(
+                "add project secrets",
+                "add task secrets Eat more donuts.",
+                "deadline 1 2026-12-24");
+        assertEquals("", output);
+    }
+
+    @Test
+    public void reportsAnUnknownTaskWhenAssigningADeadline() {
+        assertEquals(lines("Could not find a task with an ID of 5."), runWithoutPrompts("deadline 5 2026-12-24"));
+    }
+
+    @Test
+    public void reportsAnInvalidDate() {
+        String output = runWithoutPrompts(
+                "add project secrets",
+                "add task secrets Eat more donuts.",
+                "deadline 1 tomorrow",
+                "deadline 1 2026-02-30");
+        assertEquals(lines(
+                "Invalid date \"tomorrow\". Use the format yyyy-MM-dd.",
+                "Invalid date \"2026-02-30\". Use the format yyyy-MM-dd."), output);
+    }
+
+    @Test
+    public void reportsAnInvalidTaskIdWhenAssigningADeadline() {
+        assertEquals(lines("Invalid task ID \"abc\". IDs must be numbers."), runWithoutPrompts("deadline abc 2026-12-24"));
+    }
+
+    @Test
+    public void reportsMissingArgumentsWhenAssigningADeadline() {
+        assertEquals(lines(
+                "Missing arguments for the command \"deadline\".",
+                "Missing arguments for the command \"deadline\"."), runWithoutPrompts("deadline", "deadline 1"));
     }
 }
