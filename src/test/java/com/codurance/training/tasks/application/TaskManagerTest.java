@@ -3,6 +3,7 @@ package com.codurance.training.tasks.application;
 import com.codurance.training.tasks.domain.Day;
 import com.codurance.training.tasks.domain.Deadline;
 import com.codurance.training.tasks.domain.Description;
+import com.codurance.training.tasks.domain.FixedCalendar;
 import com.codurance.training.tasks.domain.ProjectName;
 import com.codurance.training.tasks.domain.TaskId;
 import com.codurance.training.tasks.domain.view.ByProjectView;
@@ -18,7 +19,7 @@ public final class TaskManagerTest {
     @Before
     public void createManager() {
         report = new RecordingReport();
-        manager = new TaskManager(report);
+        manager = new TaskManager(report, new FixedCalendar(new Day("2026-12-05")));
     }
 
     @Test
@@ -62,5 +63,15 @@ public final class TaskManagerTest {
         manager.addTask(new ProjectName("secrets"), new Description("Eat more donuts."));
         manager.assignDeadline(new TaskId("1"), new Deadline(new Day("2026-12-24")));
         assertEquals(0, report.events().size());
+    }
+
+    @Test
+    public void reportsTheTasksDueToday() {
+        manager.addProject(new ProjectName("secrets"));
+        manager.addTask(new ProjectName("secrets"), new Description("Eat more donuts."));
+        manager.assignDeadline(new TaskId("1"), new Deadline(new Day("2026-12-05")));
+        manager.today();
+        assertEquals("2026-12-05", report.lastListing().sections().get(0).title().value());
+        assertEquals("1", report.lastListing().sections().get(0).tasks().get(0).id().value());
     }
 }

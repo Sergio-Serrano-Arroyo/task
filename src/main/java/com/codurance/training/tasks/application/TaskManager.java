@@ -1,5 +1,6 @@
 package com.codurance.training.tasks.application;
 
+import com.codurance.training.tasks.domain.Calendar;
 import com.codurance.training.tasks.domain.Deadline;
 import com.codurance.training.tasks.domain.Description;
 import com.codurance.training.tasks.domain.Project;
@@ -8,14 +9,17 @@ import com.codurance.training.tasks.domain.ProjectNotFoundException;
 import com.codurance.training.tasks.domain.Projects;
 import com.codurance.training.tasks.domain.TaskId;
 import com.codurance.training.tasks.domain.TaskNotFoundException;
+import com.codurance.training.tasks.domain.view.TodayView;
 import com.codurance.training.tasks.domain.view.View;
 
 public final class TaskManager {
     private final Projects projects = new Projects();
     private final Report report;
+    private final Calendar calendar;
 
-    public TaskManager(Report report) {
+    public TaskManager(Report report, Calendar calendar) {
         this.report = report;
+        this.calendar = calendar;
     }
 
     public void addProject(ProjectName name) {
@@ -52,6 +56,10 @@ public final class TaskManager {
         } catch (TaskNotFoundException e) {
             report.taskNotFound(id);
         }
+    }
+
+    public void today() {
+        view(new TodayView(calendar.today()));
     }
 
     public void view(View view) {

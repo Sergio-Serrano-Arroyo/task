@@ -1,5 +1,7 @@
 package com.codurance.training.tasks;
 
+import com.codurance.training.tasks.domain.Day;
+import com.codurance.training.tasks.domain.FixedCalendar;
 import java.io.BufferedReader;
 import java.io.StringReader;
 import java.io.StringWriter;
@@ -19,7 +21,8 @@ public final class ApplicationTest {
         input.append("quit").append(lineSeparator());
         StringWriter output = new StringWriter();
         PrintWriter writer = new PrintWriter(output);
-        new TaskList(new BufferedReader(new StringReader(input.toString())), writer).run();
+        new TaskList(new BufferedReader(new StringReader(input.toString())), writer,
+                new FixedCalendar(new Day("2026-12-05"))).run();
         writer.flush();
         return output.toString();
     }
@@ -155,6 +158,7 @@ public final class ApplicationTest {
                 "  check <task ID>",
                 "  uncheck <task ID>",
                 "  deadline <task ID> <date>",
+                "  today",
                 "") + "> ", run("help"));
     }
 
@@ -194,5 +198,51 @@ public final class ApplicationTest {
         assertEquals(lines(
                 "Missing arguments for the command \"deadline\".",
                 "Missing arguments for the command \"deadline\"."), runWithoutPrompts("deadline", "deadline 1"));
+    }
+
+    @Test
+    public void todayShowsThePendingTasksWhoseDeadlineIsToday() {
+        String output = runWithoutPrompts(
+                "add project secrets",
+                "add task secrets Eat more donuts.",
+                "add task secrets Destroy all humans.",
+                "add task secrets Sleep.",
+                "add task secrets Dream.",
+                "deadline 1 2026-12-05",
+                "deadline 2 2026-12-06",
+                "deadline 3 2026-12-05",
+                "check 3",
+                "today");
+        assertEquals(lines(
+                "2026-12-05",
+                "    [ ] 1: Eat more donuts.",
+                ""), output);
+    }
+
+    @Test
+    public void todayShowsTasksOfSeveralProjects() {
+        String output = runWithoutPrompts(
+                "add project one",
+                "add project two",
+                "add task one A",
+                "add task two B",
+                "deadline 2 2026-12-05",
+                "deadline 1 2026-12-05",
+                "today");
+        assertEquals(lines(
+                "2026-12-05",
+                "    [ ] 1: A",
+                "    [ ] 2: B",
+                ""), output);
+    }
+
+    @Test
+    public void todayShowsNothingWhenNoTaskIsDueToday() {
+        String output = runWithoutPrompts(
+                "add project secrets",
+                "add task secrets Eat more donuts.",
+                "deadline 1 2026-12-06",
+                "today");
+        assertEquals("", output);
     }
 }

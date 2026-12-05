@@ -8,6 +8,7 @@ import com.codurance.training.tasks.infrastructure.command.Command;
 import com.codurance.training.tasks.infrastructure.command.DeadlineCommand;
 import com.codurance.training.tasks.infrastructure.command.HelpCommand;
 import com.codurance.training.tasks.infrastructure.command.ShowCommand;
+import com.codurance.training.tasks.infrastructure.command.TodayCommand;
 import com.codurance.training.tasks.infrastructure.command.UncheckCommand;
 import java.io.PrintWriter;
 import java.util.LinkedHashMap;
@@ -24,6 +25,7 @@ public final class CommandInterpreter {
         commands.put("check", new CheckCommand(manager, messages));
         commands.put("uncheck", new UncheckCommand(manager, messages));
         commands.put("deadline", new DeadlineCommand(manager, messages));
+        commands.put("today", new TodayCommand(manager));
         commands.put("help", new HelpCommand(out));
     }
 

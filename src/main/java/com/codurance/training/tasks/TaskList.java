@@ -1,12 +1,15 @@
 package com.codurance.training.tasks;
 
 import com.codurance.training.tasks.application.TaskManager;
+import com.codurance.training.tasks.domain.Calendar;
 import com.codurance.training.tasks.infrastructure.CommandInterpreter;
 import com.codurance.training.tasks.infrastructure.ConsoleReport;
+import com.codurance.training.tasks.infrastructure.SystemCalendar;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
+import java.time.Clock;
 
 public final class TaskList {
     private static final String QUIT = "quit";
@@ -20,13 +23,14 @@ public final class TaskList {
     }
 
     public TaskList() {
-        this(new BufferedReader(new InputStreamReader(System.in)), new PrintWriter(System.out));
+        this(new BufferedReader(new InputStreamReader(System.in)), new PrintWriter(System.out),
+                new SystemCalendar(Clock.systemDefaultZone()));
     }
 
-    public TaskList(BufferedReader in, PrintWriter out) {
+    public TaskList(BufferedReader in, PrintWriter out, Calendar calendar) {
         this.in = in;
         this.out = out;
-        this.interpreter = new CommandInterpreter(new TaskManager(new ConsoleReport(out)), out);
+        this.interpreter = new CommandInterpreter(new TaskManager(new ConsoleReport(out), calendar), out);
     }
 
     public void run() {
